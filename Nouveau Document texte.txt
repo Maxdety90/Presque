@@ -1,0 +1,82 @@
+/**
+ * cardsData.js
+ * Données des cartes du jeu "Presque".
+ * Pure data structure pour une extensibilité et une maintenance maximales.
+ */
+
+const gameCards = [
+    {
+        id: 1,
+        difficulty: 'facile',
+        type: 'phonétique',
+        deformation: 'Un siphon de Marcel',
+        reponse: 'Savon de Marseille'
+    },
+    {
+        id: 2,
+        difficulty: 'moyen',
+        type: 'logique',
+        deformation: 'La bonne à brique',
+        reponse: 'La bonne fabrique'
+    },
+    {
+        id: 3,
+        difficulty: 'facile',
+        type: 'phonétique',
+        deformation: 'Des chaussettes aux olives',
+        reponse: 'Des socquettes aux chevilles'
+    },
+    {
+        id: 4,
+        difficulty: 'difficile',
+        type: 'culture',
+        deformation: 'Le moulin rouge en berne',
+        reponse: 'Le meunier, tu dors'
+    },
+    {
+        id: 5,
+        difficulty: 'moyen',
+        type: 'absurde',
+        deformation: 'Un chef en patate',
+        reponse: 'Un chef d\'œuvre'
+    },
+    {
+        id: 6,
+        difficulty: 'facile',
+        type: 'image mentale',
+        deformation: 'Trottoir au miel',
+        reponse: 'Trois fois rien'
+    },
+    {
+        id: 7,
+        difficulty: 'moyen',
+        type: 'phonétique',
+        deformation: 'Pousser le bouchon loin des murs',
+        reponse: 'Pousser le bouchon un peu loin'
+    },
+    {
+        id: 8,
+        difficulty: 'difficile',
+        type: 'logique',
+        deformation: 'Faire monter un mouton',
+        reponse: 'Faire monter au créneau'
+    },
+    {
+        id: 9,
+        difficulty: 'moyen',
+        type: 'culture',
+        deformation: 'Le prince de la rue Mouffetard',
+        reponse: 'Le Petit Prince'
+    },
+    {
+        id: 10,
+        difficulty: 'facile',
+        type: 'phonétique',
+        deformation: 'Jeter l\'éponge au pied',
+        reponse: 'Jeter l\'éponge'
+    }
+    // Ajoutez ici des centaines d'autres cartes structurées
+];
+
+// Exportation globale pour l'importation par le fichier index.html
+window.gameCards = gameCards;

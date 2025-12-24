@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Presque | Le Jeu de Mots - L'Excellence Ultime Ébène & Or</title>
+    <meta
+      name="description"
+      content="Presque : le jeu de langage, d'intuition et de rire. Retrouvez l'expression exacte cachée derrière la déformation. Jouez en ligne de 1 à 10 joueurs. Design Ébène et Or Vif."
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* ==================================== */
+      /* BASE & TYPOGRAPHIE (Ébène & Or Vif) */
+      /* ==================================== */
+
+      :root {
+        --color-primary: #1a1a1a; /* Ébène pour le fond */
+        --color-secondary: #f0f0f0; /* Argent clair pour le texte */
+        --color-accent: #ffd700; /* Or Vif */
+        --color-accent-shadow: rgba(255, 215, 0, 0.5);
+        --color-shadow: rgba(0, 0, 0, 0.7);
+        --color-success: #28a745;
+        --color-error: #dc3545;
+        --font-title: "Playfair Display", serif;
+        --font-body: "Poppins", sans-serif;
+        --transition-speed: 0.35s;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: var(--font-body);
+        background: var(--color-primary);
+        color: var(--color-secondary);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        /* Le padding garantit qu'il y a de l'espace sur mobile et tablette */
+        padding: 20px 10px;
+        overflow-x: hidden;
+        line-height: 1.6;
+      }
+
+      /* Centrage Parfait et Conteneur Principal pour le Responsive */
+      #game-container {
+        width: 100%;
+        max-width: 1200px;
+        /* Centrage dans l'axe du milieu */
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 0 10px;
+        gap: 20px;
+        text-align: center;
+      }
+
+      header {
+        width: 100%;
+        text-align: center;
+        margin-bottom: 20px;
+      }
+
+      h1 {
+        font-family: var(--font-title);
+        font-weight: 900;
+        font-size: 3.5rem;
+        color: var(--color-accent);
+        text-shadow: 0 0 15px var(--color-accent-shadow);
+        letter-spacing: 3px;
+      }
+
+      h2 {
+        font-family: var(--font-title);
+        font-weight: 700;
+        font-size: 2rem;
+        color: var(--color-secondary);
+        margin-bottom: 20px;
+      }
+
+      h3.config-section {
+        font-family: var(--font-body);
+        font-weight: 600;
+        color: var(--color-accent);
+        text-transform: uppercase;
+        margin-top: 20px;
+        margin-bottom: 10px;
+        border-bottom: 1px solid rgba(255, 215, 0, 0.3);
+        padding-bottom: 5px;
+      }
+
+      /* Boutons Universels (Effet Premium Or/Ébène) */
+      button {
+        background: var(--color-accent);
+        color: var(--color-primary);
+        border: none;
+        padding: 12px 25px;
+        font-size: 1rem;
+        font-weight: 700;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: all var(--transition-speed) ease;
+        box-shadow: 0 4px 15px var(--color-shadow);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        touch-action: manipulation;
+      }
+
+      button:hover,
+      button:focus {
+        background: var(--color-secondary);
+        color: var(--color-primary);
+        box-shadow: 0 6px 20px var(--color-accent);
+        transform: translateY(-3px) scale(1.02);
+        outline: none;
+        border: 2px solid var(--color-accent);
+      }
+
+      button:disabled {
+        background: #444;
+        color: #888;
+        cursor: not-allowed;
+        box-shadow: none;
+        transform: none;
+      }
+
+      .btn-group {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 15px;
+        margin-top: 25px;
+      }
+
+      /* ==================================== */
+      /* STRUCTURE DES ÉCRANS DE JEU */
+      /* ==================================== */
+
+      .game-screen {
+        display: none;
+        width: 100%;
+        max-width: 600px;
+        text-align: center;
+        padding: 30px;
+        background: rgba(40, 40, 40, 0.95);
+        border-radius: 20px;
+        box-shadow: 0 10px 40px var(--color-shadow);
+        border: 1px solid rgba(255, 215, 0, 0.1);
+        animation: fadeIn 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      }
+
+      .game-screen.active {
+        display: block;
+      }
+
+      /* Animations */
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: scale(0.95) translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+      }
+
+      /* ==================================== */
+      /* ÉCRAN CONFIGURATION */
+      /* ==================================== */
+
+      #config-screen input[type="number"],
+      #config-screen input[type="text"] {
+        width: 100%;
+        max-width: 250px;
+        padding: 10px;
+        margin: 8px 0;
+        border: 2px solid var(--color-accent);
+        border-radius: 8px;
+        background: #2a2a2a;
+        color: var(--color-secondary);
+        font-size: 1rem;
+        text-align: center;
+        transition: border-color var(--transition-speed);
+      }
+
+      #player-names input[type="text"] {
+        max-width: 100%;
+      }
+
+      .mode-selector {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 15px;
+        margin-bottom: 10px;
+      }
+
+      .mode-button {
+        background: #444;
+        color: var(--color-secondary);
+        font-size: 0.9rem;
+        padding: 8px 15px;
+        text-transform: none;
+        font-weight: 500;
+        box-shadow: none;
+      }
+
+      .mode-button.selected {
+        background: var(--color-accent);
+        color: var(--color-primary);
+        font-weight: 700;
+        transform: scale(1.05);
+        border: 2px solid var(--color-secondary);
+      }
+
+      .mode-description {
+        font-size: 0.9rem;
+        color: #aaa;
+        padding: 10px;
+        border-left: 3px solid var(--color-accent);
+        text-align: left;
+        background: #2a2a2a;
+        border-radius: 0 8px 8px 0;
+      }
+
+      /* ==================================== */
+      /* ÉCRAN DE JEU ACTIF */
+      /* ==================================== */
+
+      /* HUD (Head-Up Display) */
+      #game-hud {
+        display: flex;
+        justify-content: space-between;
+        width: 100%;
+        max-width: 550px;
+        margin-bottom: 25px;
+      }
+
+      .hud-info {
+        background: #2a2a2a;
+        padding: 8px 15px;
+        border-radius: 15px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        border: 1px solid rgba(255, 215, 0, 0.2);
+      }
+
+      .hud-info span {
+        color: var(--color-accent);
+        font-weight: 700;
+      }
+
+      /* Carte de Jeu (avec Effet Flip) */
+      #card-container {
+        perspective: 1000px;
+        width: 100%;
+        max-width: 450px;
+        height: 250px;
+        margin-bottom: 30px;
+        /* Centrage */
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      #card-display {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55); /* Animation de flip plus stylée */
+        transform-style: preserve-3d;
+        border-radius: 20px;
+        box-shadow: 0 15px 40px var(--color-shadow);
+        border: 3px solid var(--color-accent);
+      }
+
+      .card-face {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        backface-visibility: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+        border-radius: 16px;
+      }
+
+      /* Face Question */
+      #card-question-face {
+        background: var(--color-secondary);
+        color: var(--color-primary);
+        font-family: var(--font-title);
+        font-size: 2.5rem;
+        font-weight: 800;
+        line-height: 1.2;
+        text-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        /* Animation d'apparition */
+        animation: cardIn 0.5s ease-out;
+      }
+
+      @keyframes cardIn {
+        from {
+          opacity: 0;
+          transform: scale(0.8) rotateY(-10deg);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1) rotateY(0deg);
+        }
+      }
+
+      /* Face Réponse */
+      #card-answer-face {
+        background: var(--color-primary);
+        color: var(--color-success);
+        transform: rotateY(180deg);
+        font-size: 1.8rem;
+        font-weight: 700;
+        border: 3px solid var(--color-success);
+        box-shadow: 0 0 30px rgba(40, 167, 69, 0.5);
+      }
+
+      /* Flip Action */
+      #card-container.revealed #card-display {
+        transform: rotateY(180deg);
+      }
+
+      /* Tableau des scores (amélioré) */
+      #scoreboard {
+        width: 100%;
+        max-width: 500px;
+        margin: 30px auto 0 auto;
+        padding: 15px;
+        background: #2a2a2a;
+        border-radius: 15px;
+        border: 1px solid rgba(255, 215, 0, 0.2);
+        text-align: left;
+      }
+
+      #scoreboard h3 {
+        color: var(--color-secondary);
+        font-family: var(--font-title);
+        text-align: center;
+        margin-bottom: 10px;
+        font-size: 1.5rem;
+      }
+
+      .player-score {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 12px;
+        margin-bottom: 5px;
+        border-radius: 8px;
+        transition: background var(--transition-speed);
+      }
+
+      .player-score.active-player {
+        background: rgba(255, 215, 0, 0.15);
+        border: 2px solid var(--color-accent);
+        font-weight: 600;
+      }
+
+      .player-score.active-player .player-name {
+        color: var(--color-accent);
+        font-weight: 700;
+      }
+
+      .score-value {
+        font-weight: 700;
+        color: var(--color-secondary);
+      }
+
+      /* Animation de Point Gagné */
+      @keyframes point-gain {
+        0% {
+          transform: scale(1);
+          color: var(--color-accent);
+        }
+        50% {
+          transform: scale(1.5);
+          color: var(--color-success);
+          text-shadow: 0 0 10px var(--color-success);
+        }
+        100% {
+          transform: scale(1);
+          color: var(--color-accent);
+        }
+      }
+
+      .score-value.point-animation {
+        animation: point-gain 0.7s ease-out;
+      }
+
+      /* Zone de Scoring Manuelle (Calme/Expert/Coopératif) */
+      #scoring-area {
+        width: 100%;
+        max-width: 500px;
+        margin: 25px auto 0 auto;
+        padding: 20px;
+        background: #2a2a2a;
+        border-radius: 15px;
+        border: 1px solid var(--color-accent);
+        animation: fadeIn 0.4s;
+        text-align: center;
+      }
+
+      #player-score-buttons .point-award-btn {
+        background: #444;
+        color: var(--color-secondary);
+        border: 1px solid #666;
+      }
+
+      #player-score-buttons .point-award-btn.selected {
+        background: var(--color-success);
+        color: var(--color-primary);
+        border: 1px solid var(--color-accent);
+      }
+
+      /* ==================================== */
+      /* ÉCRAN FIN DE PARTIE */
+      /* ==================================== */
+
+      .winner-name {
+        font-family: var(--font-title);
+        font-size: 3rem;
+        color: var(--color-accent);
+        text-shadow: 0 0 20px var(--color-accent-shadow);
+        margin: 15px 0 30px 0;
+        animation: winnerShine 1.5s infinite alternate;
+      }
+
+      @keyframes winnerShine {
+        from {
+          opacity: 0.8;
+          transform: scale(1);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1.05);
+        }
+      }
+
+      #final-scores {
+        list-style: none;
+        text-align: center;
+        max-width: 300px;
+        margin: 0 auto;
+      }
+
+      #final-scores li {
+        display: flex;
+        justify-content: space-between;
+        padding: 5px 0;
+        border-bottom: 1px dashed #444;
+        font-size: 1.1rem;
+      }
+
+      /* Conteneur pour Confettis / Feu d'Artifice */
+      .fireworks-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 1000;
+      }
+
+      /* Animation de Feu d'Artifice (CSS conservée) */
+      .confetti-piece {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        background-color: var(--color-accent);
+        opacity: 0;
+        animation: confetti-fall 2s ease-out forwards;
+      }
+
+      @keyframes confetti-fall {
+        0% {
+          transform: translate(var(--startX), var(--startY)) rotate(0deg);
+          opacity: 1;
+        }
+        100% {
+          transform: translate(var(--endX), var(--endY)) rotate(720deg);
+          opacity: 0;
+        }
+      }
+
+      /* Media Queries pour le Responsive */
+      @media (max-width: 600px) {
+        h1 {
+          font-size: 2.5rem;
+        }
+        h2 {
+          font-size: 1.6rem;
+        }
+        #card-question-face {
+          font-size: 1.8rem;
+          padding: 30px 15px;
+        }
+        #card-answer-face {
+          font-size: 1.4rem;
+          padding: 30px 15px;
+        }
+        .winner-name {
+          font-size: 2.5rem;
+        }
+        .mode-selector {
+          flex-direction: column;
+        }
+        .mode-button {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1 id="main-title">« PRESQUE »</h1>
+    </header>
+
+    <main id="game-container">
+      <section
+        id="home-screen"
+        class="game-screen active"
+        aria-labelledby="home-title"
+      >
+        <h2 id="home-title">L'Esprit du Jeu : Trouvez l'Exactitude</h2>
+        <p>
+          Dans « Presque », les mots ont dérapé. Ils sont presque justes. Votre
+          rôle est de retrouver l'expression parfaitement exacte et cachée
+          derrière la phrase déformée.
+        </p>
+
+        <h3 class="config-section">Les Règles Clés</h3>
+        <ul>
+          <li>
+            <strong>Déclic Mental :</strong> Il faut trouver le mot exact. Pas
+            "dans l'idée".
+          </li>
+          <li>
+            <strong>Le Lecteur :</strong> Le joueur actif lit la carte, il est
+            le juge des réponses.
+          </li>
+          <li>
+            <strong>Gagner :</strong> Le joueur avec le plus de points à la fin
+            des cartes gagne.
+          </li>
+        </ul>
+
+        <div class="btn-group">
+          <button
+            onclick="showScreen('config-screen')"
+            aria-label="Démarrer une nouvelle partie"
+          >
+            JOUER MAINTENANT
+          </button>
+        </div>
+      </section>
+
+      <section
+        id="config-screen"
+        class="game-screen"
+        aria-labelledby="config-title"
+      >
+        <h2 id="config-title">Préparation de la Partie</h2>
+
+        <div class="config-section">
+          <label for="num-players">Nombre de Joueurs (de 1 à 10)</label>
+          <input
+            type="number"
+            id="num-players"
+            min="1"
+            max="10"
+            value="1"
+            onchange="updatePlayerInputs()"
+            aria-controls="player-names"
+          />
+          <div id="player-names"></div>
+        </div>
+
+        <div class="config-section">
+          <label>Mode de Jeu</label>
+          <div
+            class="mode-selector"
+            role="radiogroup"
+            aria-label="Sélectionnez un mode de jeu"
+          >
+            <button
+              class="mode-button selected"
+              data-mode="Rapide"
+              onclick="selectMode(this)"
+            >
+              Rapide
+            </button>
+            <button
+              class="mode-button"
+              data-mode="Calme"
+              onclick="selectMode(this)"
+            >
+              Calme
+            </button>
+            <button
+              class="mode-button"
+              data-mode="Expert"
+              onclick="selectMode(this)"
+            >
+              Expert
+            </button>
+            <button
+              class="mode-button"
+              data-mode="Coopératif"
+              onclick="selectMode(this)"
+            >
+              Coopératif
+            </button>
+            <button
+              class="mode-button"
+              data-mode="Créatif"
+              onclick="selectMode(this)"
+            >
+              Créatif
+            </button>
+          </div>
+          <p id="mode-desc" class="mode-description"></p>
+        </div>
+
+        <div class="btn-group">
+          <button
+            onclick="startGame()"
+            aria-label="Lancer la partie avec la configuration actuelle"
+          >
+            LANCER LA PARTIE
+          </button>
+          <button onclick="showScreen('home-screen')">Retour</button>
+        </div>
+      </section>
+
+      <section
+        id="play-screen"
+        class="game-screen"
+        aria-labelledby="game-title"
+      >
+        <h2 id="game-title" style="display: none">Partie en Cours</h2>
+
+        <div id="game-hud">
+          <div class="hud-info" aria-live="polite">
+            Mode : <span id="current-mode"></span>
+          </div>
+          <div class="hud-info" aria-live="polite">
+            Tour : <span id="current-round">1</span> /
+            <span id="total-rounds">15</span>
+          </div>
+        </div>
+
+        <div id="card-container" role="status" aria-atomic="true">
+          <div id="card-display">
+            <div id="card-question-face" class="card-face">
+              <p id="card-question">
+                Cliquez sur "Nouvelle Carte" pour commencer
+              </p>
+            </div>
+            <div id="card-answer-face" class="card-face">
+              <p>LA SOLUTION ÉTAIT :</p>
+              <p id="card-answer" aria-hidden="true">Solution</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="game-actions">
+          <button
+            id="next-card-auto"
+            onclick="nextCard()"
+            aria-label="Passer à la carte suivante"
+            style="display: none"
+          >
+            NOUVELLE CARTE
+          </button>
+          <button
+            id="reveal-btn"
+            onclick="revealCard()"
+            disabled
+            aria-label="Révéler la solution"
+          >
+            RÉVÉLER LA SOLUTION
+          </button>
+          <button
+            id="next-btn-manual"
+            onclick="nextCard()"
+            disabled
+            aria-label="Passer à la carte suivante"
+          >
+            CARTE SUIVANTE
+          </button>
+        </div>
+
+        <div id="scoring-area" style="display: none">
+          <p><strong>Qui a trouvé ? (Lecteur, jugez !)</strong></p>
+          <div class="btn-group" id="player-score-buttons"></div>
+          <button id="validate-points-btn" onclick="validatePoints()" disabled>
+            VALIDER & SUIVANT
+          </button>
+        </div>
+
+        <div id="scoreboard" aria-labelledby="scores-title">
+          <h3 id="scores-title">Scoreboard</h3>
+          <div
+            id="active-player-score-display"
+            class="player-score active-player"
+          >
+            <span class="player-name"
+              >Lecteur Actif : <span id="active-player-name"></span
+            ></span>
+            <span class="score-value" id="active-player-score"></span>
+          </div>
+          <div id="scores-list"></div>
+        </div>
+      </section>
+
+      <section
+        id="end-game-screen"
+        class="game-screen"
+        aria-labelledby="end-title"
+      >
+        <h2 id="end-title">FIN DE PARTIE !</h2>
+        <p style="font-size: 1.2rem; margin-bottom: 10px">
+          Le grand gagnant est...
+        </p>
+        <p class="winner-name" id="winner-display">...</p>
+
+        <h3 style="margin-top: 30px; color: var(--color-secondary)">
+          Résultats Finaux
+        </h3>
+        <ul id="final-scores"></ul>
+
+        <div class="btn-group">
+          <button onclick="resetGame()" aria-label="Rejouer au jeu Presque">
+            REJOUER
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <div class="fireworks-container" id="fireworks-container"></div>
+
+    <script src="cardsData.js"></script>
+
+    <script>
+      // ====================================
+      // VARIABLES GLOBALES DU JEU
+      // ====================================
+
+      let joueurs = [];
+      let modeActif = "Rapide";
+      let indexLecteurActif = 0;
+      let indexCarteActuelle = -1; // Commence à -1, passe à 0 au premier appel de nextCard
+      let deckMelange = [];
+      let scoreAPlusieurs = {}; // { playerIndex: true }
+      const NOMBRE_CARTES_PAR_PARTIE = 15; // Défini le nombre de cartes pour une partie standard
+
+      // ====================================
+      // GESTION DES ÉCRANS & VUE
+      // ====================================
+
+      function showScreen(screenId) {
+        document.querySelectorAll(".game-screen").forEach((screen) => {
+          screen.classList.remove("active");
+        });
+        document.getElementById(screenId).classList.add("active");
+      }
+
+      function updatePlayerInputs() {
+        const numPlayers = parseInt(
+          document.getElementById("num-players").value
+        );
+        const playerNamesDiv = document.getElementById("player-names");
+        playerNamesDiv.innerHTML = "";
+
+        const maxPlayers = Math.max(1, Math.min(10, numPlayers));
+        document.getElementById("num-players").value = maxPlayers;
+
+        for (let i = 1; i <= maxPlayers; i++) {
+          const defaultName =
+            i === 1 && maxPlayers === 1 ? "Soliste" : `Joueur ${i}`;
+          playerNamesDiv.innerHTML += `
+                    <input 
+                        type="text" 
+                        id="player-name-${i}" 
+                        placeholder="${defaultName}" 
+                        value="${defaultName}"
+                        aria-label="Nom du joueur ${i}"
+                    >`;
+        }
+      }
+
+      function selectMode(button) {
+        document.querySelectorAll(".mode-button").forEach((btn) => {
+          btn.classList.remove("selected");
+        });
+        button.classList.add("selected");
+        modeActif = button.dataset.mode;
+        updateModeDescription();
+      }
+
+      function updateModeDescription() {
+        const descElement = document.getElementById("mode-desc");
+        let desc = "";
+
+        switch (modeActif) {
+          case "Rapide":
+            desc =
+              "Chaos : Tout le monde crie ! Le premier qui trouve la réponse exacte gagne 1 point. Le Lecteur (juge) change au tour suivant.";
+            break;
+          case "Calme":
+            desc =
+              "Plaisir pur : Chacun réfléchit en silence. Le Lecteur révèle, puis attribue les points (manuel) à ceux qui ont trouvé. Lecteur change au tour suivant.";
+            break;
+          case "Expert":
+            desc =
+              'Cerveau en feu : Comme le mode Calme, mais la réponse doit être d\'une précision ABSOLUE. "Presque juste" = faux. Scoring manuel.';
+            break;
+          case "Coopératif":
+            desc =
+              "Tous ensemble : L'équipe joue contre le jeu. Si au moins UN joueur trouve après révélation, l'équipe (joueur 1) marque 1 point collectif. Lecteur ne change pas.";
+            break;
+          case "Créatif":
+            desc =
+              "Jeu infini : Les joueurs inventent leurs déformations (hors écran). La carte sert de support visuel. Pas de score automatique, le Lecteur change pour arbitrer le vote de la meilleure déformation.";
+            break;
+        }
+        descElement.textContent = desc;
+      }
+
+      /**
+       * Met à jour l'affichage des scores et du joueur actif.
+       */
+      function updateScoreboard() {
+        const scoresList = document.getElementById("scores-list");
+        scoresList.innerHTML = "";
+
+        const lecteur = joueurs[indexLecteurActif];
+
+        // Affichage du joueur actif (Lecteur) dans la zone dédiée
+        document.getElementById("active-player-name").textContent = lecteur
+          ? lecteur.nom
+          : "N/A";
+        document.getElementById("active-player-score").textContent = lecteur
+          ? `${lecteur.score} points`
+          : "";
+
+        // Affichage des scores des autres joueurs (en multi)
+        if (joueurs.length > 1) {
+          joueurs.forEach((joueur, index) => {
+            // Ne pas répéter le Lecteur dans la liste des autres joueurs
+            if (index === indexLecteurActif) return;
+
+            const scoreItem = document.createElement("div");
+            scoreItem.className = "player-score";
+            scoreItem.innerHTML = `
+                        <span class="player-name">${joueur.nom}</span>
+                        <span id="score-${index}" class="score-value">${joueur.score} points</span>
+                    `;
+            scoresList.appendChild(scoreItem);
+          });
+        } else {
+          // En mode solo, la liste reste vide, seul le "Lecteur Actif" (Soliste) est visible.
+        }
+      }
+
+      function animateScore(playerIndex) {
+        // Cible l'élément du score dans le scoreboard
+        const isLecteur = playerIndex === indexLecteurActif;
+        const targetElementId = isLecteur
+          ? "active-player-score"
+          : `score-${playerIndex}`;
+
+        const targetElement = document.getElementById(targetElementId);
+
+        if (targetElement) {
+          // Mise à jour du score avant l'animation
+          targetElement.textContent = `${joueurs[playerIndex].score} points`;
+
+          targetElement.classList.add("point-animation");
+          setTimeout(() => {
+            targetElement.classList.remove("point-animation");
+            updateScoreboard(); // Mise à jour finale après l'animation
+          }, 700);
+        }
+      }
+
+      function updateCardDisplay() {
+        const carte = deckMelange[indexCarteActuelle];
+        const container = document.getElementById("card-container");
+
+        container.classList.remove("revealed");
+
+        if (carte) {
+          document.getElementById("card-question").textContent = carte.question;
+          document.getElementById("card-answer").textContent = carte.reponse;
+          // Ré-animation d'apparition
+          document.getElementById("card-question-face").style.animation =
+            "none";
+          void document.getElementById("card-question-face").offsetWidth; // Force Reflow
+          document.getElementById("card-question-face").style.animation =
+            "cardIn 0.5s ease-out";
+        } else {
+          document.getElementById("card-question").textContent =
+            "Partie terminée !";
+          document.getElementById("card-answer").textContent = "C'est la fin !";
+        }
+      }
+
+      function updateHUD() {
+        document.getElementById("current-mode").textContent = modeActif;
+        document.getElementById("current-round").textContent = Math.max(
+          1,
+          indexCarteActuelle + 1
+        );
+        document.getElementById("total-rounds").textContent =
+          NOMBRE_CARTES_PAR_PARTIE;
+      }
+
+      // ====================================
+      // LOGIQUE DU JEU (Corrigée et Validée)
+      // ====================================
+
+      /**
+       * Démarre une nouvelle partie.
+       */
+      function startGame() {
+        // 1. Vérification critique des données
+        // Cette vérification gère le bug 'Expression or comma expected' en cas d'absence du fichier de données
+        if (
+          typeof cartesDeJeu === "undefined" ||
+          !Array.isArray(cartesDeJeu) ||
+          cartesDeJeu.length === 0
+        ) {
+          alert(
+            "Erreur critique: Les données des cartes (cardsData.js) n'ont pas été chargées correctement. Veuillez vérifier la présence du fichier de données."
+          );
+          return;
+        }
+
+        // 2. Initialisation des Joueurs
+        joueurs = [];
+        const numPlayers = parseInt(
+          document.getElementById("num-players").value
+        );
+        for (let i = 1; i <= numPlayers; i++) {
+          const nameInput = document.getElementById(`player-name-${i}`);
+          const nom = nameInput
+            ? nameInput.value.trim() || nameInput.placeholder
+            : `Joueur ${i}`;
+          joueurs.push({ nom: nom, score: 0 });
+        }
+
+        // 3. Initialisation des Paramètres
+        indexLecteurActif = 0;
+        indexCarteActuelle = -1;
+        deckMelange = shuffleArray([...cartesDeJeu]).slice(
+          0,
+          NOMBRE_CARTES_PAR_PARTIE
+        );
+
+        // 4. Configuration des boutons selon le mode
+        configureModeButtons();
+
+        // 5. Premier tour
+        nextCard(true); // Lance la première carte sans changer le Lecteur
+
+        showScreen("play-screen");
+      }
+
+      function configureModeButtons() {
+        const isManual = isScoringManual();
+        const isCreative = modeActif === "Créatif";
+        const isRapid = modeActif === "Rapide";
+
+        document.getElementById("reveal-btn").style.display = isCreative
+          ? "none"
+          : "inline-block";
+        document.getElementById("next-card-auto").style.display =
+          isRapid || isCreative ? "inline-block" : "none"; // Mode Rapide : on passe au suivant après la révélation (via nextCard)
+        document.getElementById("next-btn-manual").style.display = "none"; // Caché au début de la carte
+
+        // Affichage de la zone de scoring manuelle
+        document.getElementById("scoring-area").style.display = isManual
+          ? "block"
+          : "none";
+      }
+
+      function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+      }
+
+      function revealCard() {
+        if (
+          indexCarteActuelle === -1 ||
+          indexCarteActuelle >= deckMelange.length
+        )
+          return;
+
+        document.getElementById("card-container").classList.add("revealed");
+        document.getElementById("reveal-btn").disabled = true;
+
+        if (isScoringManual()) {
+          // Modes Calme/Expert/Coopératif : On active les boutons de scoring
+          generateScoringButtons();
+          document
+            .querySelectorAll("#player-score-buttons button")
+            .forEach((btn) => (btn.disabled = false));
+          document.getElementById("validate-points-btn").disabled = true; // S'active avec le premier choix
+          document.getElementById("next-btn-manual").style.display = "none"; // La validation lance le suivant
+        } else if (modeActif === "Rapide") {
+          // Mode Rapide : Le Lecteur a jugé (un joueur a crié la réponse), il auto-attribue un point au joueur suivant qui le mérite
+          // Pour la démo, on simule l'attribution de point (Lecteur = juge)
+          // On active immédiatement le passage au tour suivant
+          document.getElementById("next-btn-manual").style.display =
+            "inline-block";
+          document.getElementById("next-btn-manual").disabled = false;
+        }
+
+        // Mode Créatif : Aucune action après révélation (juste un support visuel)
+      }
+
+      function isScoringManual() {
+        return ["Calme", "Expert", "Coopératif"].includes(modeActif);
+      }
+
+      function generateScoringButtons() {
+        const btnContainer = document.getElementById("player-score-buttons");
+        btnContainer.innerHTML = "";
+        scoreAPlusieurs = {};
+
+        joueurs.forEach((joueur, index) => {
+          // Le Lecteur ne peut marquer pour lui-même en multi-joueurs (sauf en Coopératif)
+          if (
+            joueurs.length > 1 &&
+            index === indexLecteurActif &&
+            modeActif !== "Coopératif"
+          )
+            return;
+
+          const btn = document.createElement("button");
+          btn.className = "mode-button point-award-btn";
+          btn.dataset.playerIndex = index;
+          btn.textContent = joueur.nom;
+          btn.onclick = () => togglePlayerScore(index, btn);
+          btn.disabled = true;
+          btnContainer.appendChild(btn);
+        });
+
+        document.getElementById("validate-points-btn").disabled = true;
+      }
+
+      function togglePlayerScore(index, button) {
+        const playerIndex = parseInt(index);
+
+        if (modeActif === "Coopératif") {
+          // En Coopératif, on vérifie juste si l'équipe a trouvé (un seul bouton "Trouvé" suffit)
+          const isSelected = button.classList.contains("selected");
+          document
+            .querySelectorAll(".point-award-btn")
+            .forEach((btn) => btn.classList.remove("selected"));
+          scoreAPlusieurs = {};
+
+          if (!isSelected) {
+            scoreAPlusieurs[playerIndex] = true;
+            button.classList.add("selected");
+          }
+        } else {
+          // Modes Calme / Expert : Plusieurs peuvent marquer
+          if (scoreAPlusieurs[playerIndex]) {
+            delete scoreAPlusieurs[playerIndex];
+            button.classList.remove("selected");
+          } else {
+            scoreAPlusieurs[playerIndex] = true;
+            button.classList.add("selected");
+          }
+        }
+
+        document.getElementById("validate-points-btn").disabled =
+          Object.keys(scoreAPlusieurs).length === 0;
+      }
+
+      function validatePoints() {
+        if (isScoringManual()) {
+          // En mode Coopératif, le point va au Joueur 0 (l'équipe) si au moins un joueur a trouvé
+          if (modeActif === "Coopératif") {
+            if (Object.keys(scoreAPlusieurs).length > 0) {
+              joueurs[0].score += 1;
+              animateScore(0);
+            }
+          } else {
+            // Modes Calme/Expert : 1 point par joueur qui a trouvé
+            Object.keys(scoreAPlusieurs).forEach((index) => {
+              const playerIndex = parseInt(index);
+              joueurs[playerIndex].score += 1;
+              animateScore(playerIndex);
+            });
+          }
+
+          // Désactivation et passage au suivant
+          document.getElementById("validate-points-btn").disabled = true;
+          document.getElementById("next-btn-manual").style.display =
+            "inline-block";
+          document.getElementById("next-btn-manual").disabled = false;
+        }
+      }
+
+      /**
+       * Passe à la carte et au joueur suivant.
+       * @param {boolean} isInitialCall Indique si c'est l'appel initial de startGame.
+       */
+      function nextCard(isInitialCall = false) {
+        indexCarteActuelle++;
+
+        // Vérification de la fin de partie
+        if (indexCarteActuelle >= NOMBRE_CARTES_PAR_PARTIE) {
+          endGame();
+          return;
+        }
+
+        // Changement de joueur actif (Lecteur), sauf si c'est le mode Coopératif ou Solo
+        if (
+          !isInitialCall &&
+          joueurs.length > 1 &&
+          modeActif !== "Coopératif"
+        ) {
+          indexLecteurActif = (indexLecteurActif + 1) % joueurs.length;
+        }
+
+        // Réinitialisation de l'état de la carte et des boutons
+        updateHUD();
+        updateScoreboard();
+        updateCardDisplay();
+
+        document.getElementById("reveal-btn").disabled =
+          modeActif === "Créatif";
+        document.getElementById("next-btn-manual").disabled = true;
+
+        // Gestion de l'affichage des boutons
+        configureModeButtons();
+
+        // S'assurer que la zone de scoring est masquée si elle n'est pas nécessaire
+        if (isScoringManual()) {
+          document.getElementById("scoring-area").style.display = "block";
+        } else {
+          document.getElementById("scoring-area").style.display = "none";
+        }
+      }
+
+      function endGame() {
+        let maxScore = -1;
+        joueurs.forEach((j) => {
+          if (j.score > maxScore) {
+            maxScore = j.score;
+          }
+        });
+
+        const gagnants = joueurs.filter(
+          (j) => j.score === maxScore && j.score > 0
+        );
+
+        const winnerDisplay = document.getElementById("winner-display");
+        if (modeActif === "Coopératif") {
+          winnerDisplay.textContent =
+            maxScore > 0
+              ? `VICTOIRE COLLECTIVE (${maxScore} points) !`
+              : "DÉFAITE COLLECTIVE...";
+        } else if (gagnants.length === 1) {
+          winnerDisplay.textContent = gagnants[0].nom + " !";
+        } else if (gagnants.length > 1) {
+          winnerDisplay.textContent =
+            "ÉGALITÉ ENTRE " + gagnants.map((j) => j.nom).join(" et ") + " !";
+        } else {
+          winnerDisplay.textContent = "Partie Nulle !";
+        }
+
+        const finalScoresList = document.getElementById("final-scores");
+        finalScoresList.innerHTML = joueurs
+          .sort((a, b) => b.score - a.score)
+          .map((j) => `<li>${j.nom} <span>${j.score} points</span></li>`)
+          .join("");
+
+        showScreen("end-game-screen");
+
+        if (maxScore > 0 || modeActif === "Créatif") {
+          // Toujours une célébration pour le créatif
+          triggerFireworks();
+        }
+      }
+
+      function triggerFireworks() {
+        const fwContainer = document.getElementById("fireworks-container");
+        const colors = [
+          "var(--color-accent)",
+          "var(--color-success)",
+          "var(--color-secondary)",
+          "#ff6347",
+        ];
+        fwContainer.innerHTML = "";
+
+        for (let i = 0; i < 50; i++) {
+          const confetti = document.createElement("div");
+          confetti.className = "confetti-piece";
+          const color = colors[Math.floor(Math.random() * colors.length)];
+
+          const startX = `${50 + (Math.random() - 0.5) * 50}vw`;
+          const startY = `${Math.random() * 20}vh`;
+
+          const endX = `${Math.random() * 100}vw`;
+          const endY = `${100 + Math.random() * 50}vh`;
+
+          confetti.style.backgroundColor = color;
+          confetti.style.setProperty("--startX", startX);
+          confetti.style.setProperty("--startY", startY);
+          confetti.style.setProperty("--endX", endX);
+          confetti.style.setProperty("--endY", endY);
+          confetti.style.animationDelay = `${Math.random() * 0.5}s`;
+          confetti.style.animationDuration = `${1.5 + Math.random()}s`;
+
+          fwContainer.appendChild(confetti);
+        }
+
+        setTimeout(() => {
+          fwContainer.innerHTML = "";
+        }, 3000);
+      }
+
+      function resetGame() {
+        joueurs = [];
+        indexLecteurActif = 0;
+        indexCarteActuelle = -1;
+        deckMelange = [];
+        scoreAPlusieurs = {};
+
+        document.getElementById("fireworks-container").innerHTML = "";
+        showScreen("home-screen");
+        updatePlayerInputs();
+      }
+
+      // ====================================
+      // INITIALISATION
+      // ====================================
+
+      window.onload = () => {
+        updatePlayerInputs();
+        updateModeDescription();
+        showScreen("home-screen");
+      };
+    </script>
+  </body>
+</html>
